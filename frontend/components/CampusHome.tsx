@@ -1,0 +1,49 @@
+'use client';
+
+import {useEffect,useState,type FormEvent} from 'react';
+import Link from 'next/link';
+import {useRouter} from 'next/navigation';
+import {motion,useReducedMotion} from 'framer-motion';
+import {ArrowRight,ArrowUpRight,BookOpen,Compass,FileText,MapPin,Package,Plus,Search,Sparkles} from 'lucide-react';
+import {api} from '@/lib/api';
+import {Card} from './ui';
+import ItemVisual from './ItemVisual';
+
+type HomeData={dashboard:any;activity:any[];requests:any[];robotics:any[];heroes:any[]};
+
+function SectionHeading({kicker,title,href,label}:{kicker:string;title:string;href:string;label:string}){
+  return <div className="mb-8 flex flex-wrap items-end justify-between gap-5"><div><p className="cl-section-kicker">{kicker}</p><h2 className="cl-section-title mt-4">{title}</h2></div><Link href={href} className="cl-text-link">{label}<ArrowUpRight size={15}/></Link></div>;
+}
+
+export default function CampusHome({user}:{user:any}){
+  const router=useRouter();
+  const reduce=useReducedMotion();
+  const [query,setQuery]=useState('');
+  const [scope,setScope]=useState('all');
+  const [area,setArea]=useState('all');
+  const [data,setData]=useState<HomeData|null>(null);
+  const [loading,setLoading]=useState(true);
+  const [error,setError]=useState('');
+  useEffect(()=>{
+    if(!user){setLoading(false);return}
+    let active=true;setLoading(true);
+    Promise.all([api('/dashboard'),api('/activity?limit=8').catch(()=>[]),api('/item-requests?limit=6').catch(()=>[]),api('/items?category=Robotics%20components&limit=4').catch(()=>[]),api('/leaderboard').catch(()=>[])]).then(([dashboard,activity,requests,robotics,heroes])=>{if(active){setData({dashboard,activity,requests,robotics,heroes});setError('')}}).catch(e=>{if(active)setError(e.message)}).finally(()=>{if(active)setLoading(false)});
+    return()=>{active=false};
+  },[user?.id]);
+  function search(e:FormEvent){e.preventDefault();const direct:Record<string,string>={all:'/search',borrow:'/borrow/browse',lost:'/lost-found',study:'/academics/browse'};if(!query.trim()&&area==='all'){router.push(direct[scope]);return}const intent:Record<string,string>={all:'',borrow:'borrow',lost:'lost',study:'papers'};router.push('/search?q='+encodeURIComponent([intent[scope],query.trim(),area==='all'?'':area].filter(Boolean).join(' ')))}
+  if(!user)return <div className="cl-wrap cl-section pt-44"><Card className="mx-auto max-w-xl p-10 text-center"><Sparkles className="mx-auto mb-4 text-[color:var(--accent)]" size={36}/><h1 className="cl-section-title">Your campus is waiting.</h1><p className="muted my-5">Sign in to see what students are sharing, finding and learning.</p><Link href="/login" className="btn-primary">Join the loop <ArrowRight size={16}/></Link></Card></div>;
+  if(error)return <div className="cl-wrap cl-section pt-44"><Card className="p-10 text-center"><h1 className="page-title">Campus feed is taking a moment.</h1><p className="muted mt-3">{error}</p><button className="btn-primary mt-5" onClick={()=>window.location.reload()}>Try again</button></Card></div>;
+  const d=data?.dashboard;
+  const firstName=user.display_name?.split(' ')[0]||'friend';
+  const stats=[['Students in the loop',d?.stats?.active_students],['Items shared',d?.stats?.items_shared],['Belongings reunited',d?.stats?.belongings_recovered],['Study resources',d?.stats?.papers_uploaded]];
+  return <>
+    <section className="cl-hero cl-dashboard-hero" aria-label="Campus dashboard"><div className="cl-hero-media" aria-hidden="true"/><div className="cl-hero-content cl-wrap"><motion.div initial={{opacity:0,y:22}} animate={{opacity:1,y:0}} transition={{duration:reduce?0:.7,ease:[.22,1,.36,1]}}><p className="cl-section-kicker" style={{color:'#dfbc8f'}}>YOUR CAMPUS HOME / BENNETT UNIVERSITY</p><h1 className="cl-hero-title">Good to see you,<br/><em>{firstName}.</em></h1><p className="cl-hero-copy">See what the community is sharing, finding and learning today. Your next useful connection might be right around the corner.</p></motion.div><form className="cl-hero-search" onSubmit={search}><div className="cl-search-field"><label htmlFor="dash-query">Search your campus</label><input id="dash-query" value={query} onChange={e=>setQuery(e.target.value)} placeholder="What do you need today?"/></div><div className="cl-search-field"><label htmlFor="dash-scope">Explore</label><select id="dash-scope" value={scope} onChange={e=>setScope(e.target.value)}><option value="all">Everything</option><option value="borrow">Shared items</option><option value="lost">Lost & found</option><option value="study">Study resources</option></select></div><div className="cl-search-field"><label htmlFor="dash-area">Campus area</label><select id="dash-area" value={area} onChange={e=>setArea(e.target.value)}><option value="all">Anywhere</option><option value="library">Library</option><option value="hostel">Hostel</option><option value="labs">Labs</option><option value="sports">Sports</option></select></div><button className="cl-search-button" type="submit"><Search size={16}/> Search</button></form><div className="cl-hero-footer"><span>Share · Find · Learn</span><Link href="/borrow/list-item">Have something to share? ↗</Link></div></div></section>
+
+    <div className="cl-wrap cl-stats">{stats.map(([label,value])=><div className="cl-stat" key={String(label)}><strong>{value??'—'}</strong><span>{label}</span></div>)}</div>
+    <section className="cl-wrap cl-section"><SectionHeading kicker="THE CAMPUS AT YOUR FINGERTIPS" title="Where to next?" href="/search" label="Explore campus"/><div className="cl-dashboard-actions">{[['01','Browse shared items','/borrow/browse'],['02','Find a lost belonging','/lost-found'],['03','Open the study hub','/academics/browse']].map(([number,label,href])=><Link key={href} href={href} className="cl-dashboard-action"><div><span>{number} / CAMPUSLOOP</span><div className="mt-5">{label}</div></div><ArrowUpRight size={21} color="var(--accent)"/></Link>)}</div></section>
+    <section className="cl-wrap cl-section" style={{paddingTop:0}}><SectionHeading kicker="FRESHLY SHARED" title="Good things, just around the corner." href="/borrow/browse" label="Browse all items"/><div className="cl-listing-grid">{d?.items?.slice(0,4).map((item:any)=><Link className="cl-listing" key={item.id} href={`/borrow/browse?item=${item.id}`}><div className="cl-listing-media"><ItemVisual item={item} className="h-full w-full"/></div><div className="cl-listing-body"><p className="cl-section-kicker">{item.category}</p><h3>{item.name}</h3><p className="cl-listing-location"><MapPin size={13}/>{item.pickup_location}</p><div className="cl-listing-bottom"><span>View item</span><ArrowUpRight size={15}/></div></div></Link>)}{loading&&Array.from({length:4},(_,i)=><div className="cl-listing skeleton h-[350px]" key={i}/>)}</div></section>
+    <section className="cl-wrap cl-section cl-dashboard-grid" style={{paddingTop:0}}><div><SectionHeading kicker="LOST & FOUND" title="A little help brings it home." href="/lost-found" label="View all reports"/><div className="cl-found-grid">{d?.found?.slice(0,2).map((report:any)=><Link className="cl-feature-card" style={{minHeight:380}} key={report.id} href="/lost-found"><ItemVisual report={report} className="h-full w-full"/><div className="cl-feature-card-content"><span className="cl-section-kicker" style={{color:'#e4c39b'}}>FOUND NEAR {report.location}</span><h3>{report.name}</h3><ArrowUpRight className="cl-arrow" size={23}/></div></Link>)}</div></div><div><SectionHeading kicker="THE CAMPUS PULSE" title="The loop is moving." href="/search" label="Explore"/><div className="cl-dashboard-list">{data?.activity?.slice(0,5).map((event:any,i:number)=><Link href={event.href} key={i} className="cl-dashboard-row"><span className="cl-dashboard-row-icon">{event.type==='resource'?<BookOpen size={20}/>:event.type==='found'?<Compass size={20}/>:<Package size={20}/>}</span><span className="min-w-0"><strong>{event.actor?.display_name} {event.type==='resource'?'shared a resource':event.type==='found'?'found something':'shared an item'}</strong><small className="line-clamp-1">{event.title}</small></span><ArrowUpRight className="ml-auto shrink-0" size={16} color="var(--accent)"/></Link>)}</div></div></section>
+    <section className="cl-cta"><div className="cl-wrap py-16"><p className="cl-section-kicker" style={{color:'#e4c39b'}}>ACADEMIC RESOURCES</p><h2>Share what you know. Learn what you need.</h2><p>Find papers and notes from students who have been there before.</p><Link href="/academics/browse" className="btn-primary">Explore the study hub <ArrowRight size={15}/></Link></div></section>
+    <section className="cl-wrap cl-section cl-dashboard-grid"><div><SectionHeading kicker="STUDY TOGETHER" title="For your next big idea." href="/academics/browse" label="All resources"/><div className="cl-dashboard-list">{d?.resources?.slice(0,4).map((resource:any)=><Link href={`/academics/resource/${resource.id}`} className="cl-dashboard-row" key={resource.id}><span className="cl-dashboard-row-icon"><FileText size={19}/></span><span className="min-w-0"><strong className="line-clamp-1">{resource.title}</strong><small>{resource.subject} · Semester {resource.semester}</small></span><ArrowUpRight className="ml-auto shrink-0" size={16} color="var(--accent)"/></Link>)}</div></div><div><SectionHeading kicker="THE COMMUNITY NEEDS" title="Can you help?" href="/borrow/request-item" label="Post a need"/><div className="cl-dashboard-list">{data?.requests?.slice(0,4).map((request:any)=><div className="cl-dashboard-row" key={request.id}><span className="cl-dashboard-row-icon"><Plus size={19}/></span><span><strong>{request.title}</strong><small>{request.message||'A student is looking for this.'}</small></span></div>)}{!data?.requests?.length&&<p className="muted p-5">No open requests right now. Share something useful and keep the loop moving.</p>}</div></div></section>
+  </>;
+}

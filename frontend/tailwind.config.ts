@@ -1,0 +1,2 @@
+import type {Config} from 'tailwindcss';
+export default {content:['./app/**/*.{ts,tsx}','./components/**/*.{ts,tsx}'],darkMode:'class',theme:{extend:{fontFamily:{sans:['var(--font-campus-mono)','JetBrains Mono','monospace']},colors:{ink:'#1c1d1d',purple:{50:'#f4e9e3',100:'#ead4ca',200:'#d9b6a7',500:'#bc6a50',600:'#a64e3a',700:'#813b2e'}},boxShadow:{card:'0 8px 24px rgba(0,0,0,.12)'}}},plugins:[]} satisfies Config;

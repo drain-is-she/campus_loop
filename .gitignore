@@ -1,0 +1,19 @@
+.env
+*.db
+__pycache__/
+.pytest_cache/
+uploads/
+frontend/node_modules/
+frontend/.next/
+frontend/.env.local
+backend/.venv/
+
+# Generated files and local configuration
+.env.*
+!.env.example
+*.db-*
+*.sqlite
+*.sqlite3
+*.tsbuildinfo
+*.log
+.DS_Store
