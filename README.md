@@ -8,6 +8,17 @@
 
 Equipment requests, lost-property posts, and past papers often live in separate class and hostel chats. CampusLoop gives students one searchable place to find them and a way to follow each request or claim through to completion.
 
+## Builderthon evaluation rubric · 40 points
+
+Projects will receive LLM-based scores against this rubric.
+
+| Criterion | Points | Evaluation question | CampusLoop evidence |
+| --- | ---: | --- | --- |
+| **Usefulness** | 10 | Does it address a clear campus problem? | Equipment requests, lost-property reports, and past papers are scattered across campus chats. CampusLoop makes them searchable in one place. |
+| **Functionality** | 10 | Does the main feature work in the demonstration? | Follow the [prototype walkthrough](#try-the-prototype) to submit a borrow request, review a lost-item match, and trace a study question to its source. |
+| **Usability** | 10 | Can a student understand and use it easily? | The [product screenshots](#product-walkthrough) show the student-facing search, borrow form, match suggestions, and study assistant. |
+| **Originality & execution** | 10 | Is the solution thoughtful and well put together? | Explore [the implementation](#how-it-works) for ranked lost-and-found matches with reasons, private ownership checks, and page-level citations for study questions. |
+
 ## Try the prototype
 
 | Workflow | What to try |
