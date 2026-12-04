@@ -20,7 +20,7 @@ Production requests send `Authorization: Bearer <Supabase access token>`. The JW
 | Community | `GET/POST /messages`, `GET/POST /notifications`, `GET/POST /bookmarks`, `GET /leaderboard`, `POST /reports` | Signed in except leaderboard |
 | Moderation | `GET /admin`, `POST /admin/locations`, `PATCH /admin/locations/{id}`, `POST /admin/resources/{id}/verify`, `POST /admin/reports/{id}/resolve`, `POST /admin/reminders/run` | Administrator only |
 
-List endpoints support `offset` and `limit` where appropriate; item, report and resource browsing also accept filtering query parameters. Invalid state transitions return `409`, ownership failures return `403`, missing rows return `404`, and invalid uploads return `413` or `415`. File storage keys are never accepted directly from browser requests.
+List endpoints support `offset` and `limit` where appropriate. Offsets must be non-negative and limits must be between 1 and 100; item, report and resource browsing also accept filtering query parameters. Invalid state transitions return `409`, ownership failures return `403`, missing rows return `404`, and invalid uploads return `413` or `415`. File storage keys are never accepted directly from browser requests.
 
 `GET /resources` accepts `q`, `subject`, `semester`, `exam_type`, `degree`, `course_code`, and `academic_year`. Search returns ranked `items`, `related_items`, `reports`, `resources`, `requests`, `questions`, and `related_terms`. Campus inventory is limited to available listings. Search alerts notify a subscriber when a newly listed item matches their query.
 

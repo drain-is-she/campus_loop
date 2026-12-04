@@ -23,6 +23,13 @@ def test_auth_and_item_ownership():
     assert client.patch(f'/items/{item}',headers=auth(2),json={'name':'Stolen'}).status_code==403
     assert client.get(f'/items/{item}').json()['name']=='Test calculator'
 
+def test_list_pagination_rejects_invalid_bounds():
+    for path in ['/items','/item-requests','/lost','/found','/resources']:
+        for params in [{'offset':-1},{'limit':0},{'limit':101}]:
+            response=client.get(path,params=params)
+            assert response.status_code==422,(path,params,response.text)
+        assert client.get(path,params={'offset':0,'limit':100}).status_code==200
+
 def test_borrow_lifecycle_and_conflict():
     item=client.get('/items',params={'q':'Test calculator'}).json()[0]['id']
     a=client.post(f'/items/{item}/request',headers=auth(2),json={'message':'Exam tomorrow'}).json()['id']

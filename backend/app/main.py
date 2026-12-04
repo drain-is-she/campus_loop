@@ -242,7 +242,7 @@ def edit_location(location_id:int,data:LocationIn,db:DB,user:AdminDep):
     return {"id":row.id,"name":row.name,"area":row.area,"active":row.active}
 
 @app.get("/items")
-def items(db:DB,q:str="",category:str="",status:str="",location:str="",date:str="",offset:int=0,limit:int=24):
+def items(db:DB,q:str="",category:str="",status:str="",location:str="",date:str="",offset:int=Query(default=0,ge=0),limit:int=Query(default=24,ge=1,le=100)):
     stmt=select(m.Item).where(m.Item.status!='removed')
     if q: stmt=stmt.where(or_(m.Item.name.ilike(f"%{q}%"),m.Item.description.ilike(f"%{q}%"),m.Item.category.ilike(f"%{q}%")))
     if category: stmt=stmt.where(m.Item.category==category)
@@ -315,7 +315,7 @@ def create_need(data:NeedIn,db:DB,user:UserDep):
         if item.owner_id!=user.id and any(w in item.name.lower() for w in data.title.lower().split() if len(w)>3): notify(db,item.owner_id,"item_need","A student needs an item like yours",data.title,"/borrow/transactions")
     db.commit(); return {"id":req.id,"status":req.status}
 @app.get("/item-requests")
-def needs(db:DB,offset:int=0,limit:int=30):
+def needs(db:DB,offset:int=Query(default=0,ge=0),limit:int=Query(default=30,ge=1,le=100)):
     return [{"id":x.id,"title":x.title,"message":x.message,"requester":public_user(db,x.requester_id),"created_at":x.created_at} for x in db.scalars(page(select(m.BorrowRequest).where(m.BorrowRequest.item_id==None).order_by(m.BorrowRequest.id.desc()),offset,limit))]
 @app.get("/borrow")
 def borrow_history(db:DB,user:UserDep):
@@ -357,9 +357,9 @@ def borrow_action(request_id:int,action:str,db:DB,user:UserDep):
     db.commit(); return {"id":req.id,"status":after}
 
 @app.get("/lost")
-def lost(db:DB,q:str="",category:str="",status:str="",offset:int=0,limit:int=30): return list_reports("lost",db,q,category,status,offset,limit)
+def lost(db:DB,q:str="",category:str="",status:str="",offset:int=Query(default=0,ge=0),limit:int=Query(default=30,ge=1,le=100)): return list_reports("lost",db,q,category,status,offset,limit)
 @app.get("/found")
-def found(db:DB,q:str="",category:str="",status:str="",offset:int=0,limit:int=30): return list_reports("found",db,q,category,status,offset,limit)
+def found(db:DB,q:str="",category:str="",status:str="",offset:int=Query(default=0,ge=0),limit:int=Query(default=30,ge=1,le=100)): return list_reports("found",db,q,category,status,offset,limit)
 def list_reports(kind,db,q,category,status,offset,limit):
     stmt=select(m.LostFound).where(m.LostFound.kind==kind,m.LostFound.status!='removed')
     if q: stmt=stmt.where(or_(m.LostFound.name.ilike(f"%{q}%"),m.LostFound.description.ilike(f"%{q}%")))
@@ -446,7 +446,7 @@ def claim_action(claim_id:int,action:str,db:DB,user:UserDep,data:HandoverIn|None
     db.commit(); return {"id":row.id,"status":row.status}
 
 @app.get("/resources")
-def resources(db:DB,q:str="",subject:str="",semester:int|None=None,exam_type:str="",degree:str="",course_code:str="",academic_year:str="",offset:int=0,limit:int=30):
+def resources(db:DB,q:str="",subject:str="",semester:int|None=None,exam_type:str="",degree:str="",course_code:str="",academic_year:str="",offset:int=Query(default=0,ge=0),limit:int=Query(default=30,ge=1,le=100)):
     stmt=select(m.Resource)
     if q: stmt=stmt.where(or_(m.Resource.title.ilike(f"%{q}%"),m.Resource.subject.ilike(f"%{q}%")))
     if subject: stmt=stmt.where(m.Resource.subject==subject)
