@@ -104,6 +104,10 @@ The demo includes fictional accounts, listings, and question papers. Local disco
 
 ## Verify the build
 
+The backend workflow runs the API integration suite for pushes to `main`, pull
+requests, and manual dispatch. It uses a temporary SQLite database, disables
+optional embedding models, and does not require production secrets or services.
+
 | Check | Command |
 | --- | --- |
 | API integration tests | `cd backend && python -m pytest -q` |
